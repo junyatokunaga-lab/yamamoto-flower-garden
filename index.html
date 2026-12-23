@@ -4,8 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>山本さんのお花畑 — のどかな花摘みゲーム</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#f3ead8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="山本さんのお花畑" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff7e2'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23f4848c'/%3E%3Ccircle cx='16' cy='14' r='3' fill='%23ffe169'/%3E%3Cpath d='M16 21v7' stroke='%236fa64e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <meta name="description" content="50代後半でも若々しい山本さんと、枯れる前に満開のお花を摘み取るほんわかスマホ向けゲーム。100個摘むごとにお姫様へ花束プレゼント！" />
+  <meta name="description" content="若々しい50代後半の山本さんと、枯れる前に満開のお花を摘み取るほんわかスマホ向け花摘みゲーム（PWA対応）。" />
   <style>
     :root {
       --cream: #fffdf6;
@@ -968,6 +976,73 @@
       text-underline-offset: 3px;
     }
 
+    .btn-install-pwa {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      border: 2px solid #d9e6c6;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: var(--font-round);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sage-deep);
+      background: #f6fbef;
+      box-shadow: 0 3px 0 #d4e3be;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-install-pwa.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-install-pwa:active {
+      transform: translateY(2px);
+      background: #ecf6df;
+    }
+
+    .ios-guide-steps {
+      background: #fff9ec;
+      border: 1.5px solid #f0e1c2;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12.5px;
+      line-height: 1.7;
+      margin: 10px 0 14px;
+      color: var(--ink);
+    }
+
+    .ios-guide-steps ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .ios-guide-steps li {
+      margin-bottom: 6px;
+    }
+
+    .ios-key {
+      display: inline-block;
+      background: #fffdf6;
+      border: 1.5px solid #e5d2b0;
+      border-radius: 8px;
+      padding: 0 6px;
+      font-weight: 800;
+      color: #4f799e;
+    }
+
+    @media (display-mode: standalone) {
+      .game-shell {
+        max-height: none;
+        height: 100dvh;
+      }
+    }
+
     /* Princess Bouquet Event — Cinematic Movie Styling */
     .princess-overlay {
       background: radial-gradient(circle at 50% 42%, rgba(255, 240, 200, 0.58), rgba(52, 36, 26, 0.72));
@@ -1571,6 +1646,7 @@
         </div>
 
         <button class="btn-primary" id="btn-start-bgm" type="button">🎵 のどかなBGMではじめる</button>
+        <button class="btn-install-pwa" id="btn-install-title" type="button">📲 アプリとしてインストール</button>
         <button class="btn-ghost" id="btn-start-silent" type="button">音なしではじめる</button>
       </div>
     </div>
@@ -1590,7 +1666,24 @@
           </ul>
         </div>
         <button class="btn-primary btn-sage" id="btn-resume" type="button">🌷 畑へもどる</button>
+        <button class="btn-install-pwa" id="btn-install-pause" type="button">📲 アプリとしてインストール</button>
         <button class="btn-ghost" id="btn-restart-from-pause" type="button">はじめからやり直す</button>
+      </div>
+    </div>
+
+    <!-- iOS Add to Home Screen Guide Overlay -->
+    <div class="overlay" id="overlay-ios-install" role="dialog" aria-modal="true" aria-labelledby="ios-install-heading">
+      <div class="card">
+        <div class="title-hero-badge">📱 アプリとして追加</div>
+        <h2 id="ios-install-heading">ホーム画面に追加する方法</h2>
+        <p class="subtitle">iPhone / iPad の Safari からは、2ステップでホーム画面にアイコンを追加できます♪</p>
+        <div class="ios-guide-steps">
+          <ol>
+            <li>画面下の <span class="ios-key">共有ボタン（□↑）</span> をタップします。</li>
+            <li>メニューから <span class="ios-key">ホーム画面に追加</span> を選び、右上の「追加」をタップします。</li>
+          </ol>
+        </div>
+        <button class="btn-primary btn-sage" id="btn-ios-install-close" type="button">わかったよ♪</button>
       </div>
     </div>
 
@@ -3408,6 +3501,79 @@
         dom.overlayPause.classList.add('visible');
       }
     });
+
+    // =========================================================================
+    // 11. PWA SERVICE WORKER & INSTALL PROMPT HANDLING
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    const installButtons = [
+      document.getElementById('btn-install-title'),
+      document.getElementById('btn-install-pause')
+    ];
+    const overlayIosInstall = document.getElementById('overlay-ios-install');
+
+    const isStandaloneApp = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    const isIosSafari = () => {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isWebkit = /WebKit/i.test(ua);
+      const isOtherBrowser = /CriOS|FxiOS|OPiOS|EdgiOS/i.test(ua);
+      return isIOS && isWebkit && !isOtherBrowser;
+    };
+
+    function updateInstallButtons(labelText, visible) {
+      installButtons.forEach((btn) => {
+        if (!btn) return;
+        if (labelText) btn.textContent = labelText;
+        btn.classList.toggle('show', visible && !isStandaloneApp());
+      });
+    }
+
+    if (!isStandaloneApp() && isIosSafari()) {
+      updateInstallButtons('📲 ホーム画面に追加（アプリ化）', true);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtons('📲 アプリとしてインストール', true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtons('', false);
+      showToast('🎉 アプリをインストールしました！');
+    });
+
+    installButtons.forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch (_) {}
+          deferredInstallPrompt = null;
+          updateInstallButtons('', false);
+        } else if (isIosSafari()) {
+          overlayIosInstall.classList.add('visible');
+        }
+      });
+    });
+
+    document.getElementById('btn-ios-install-close').addEventListener('click', () => {
+      overlayIosInstall.classList.remove('visible');
+    });
+
+    // Register Service Worker when served over http/https (works on GitHub Pages & localhost)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     // Boot
     initStaticArt();
